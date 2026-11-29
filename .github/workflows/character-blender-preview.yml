@@ -1,0 +1,28 @@
+name: Isolated Blender character preview
+on:
+  push:
+    branches: [experiment/character-blender]
+    paths: ['.github/workflows/character-blender-preview.yml', 'tools/experiment_character_blender.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    if: github.ref_name == 'experiment/character-blender'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          blender --version
+      - name: Generate model and render studio views
+        run: blender -b -t 4 --python-exit-code 1 --python tools/experiment_character_blender.py
+      - name: Upload model and renders
+        uses: actions/upload-artifact@v4
+        with:
+          name: evergrove-character-blender-preview
+          path: character-preview/
+          if-no-files-found: error
