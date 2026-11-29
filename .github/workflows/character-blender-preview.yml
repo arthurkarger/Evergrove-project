@@ -13,16 +13,18 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Install Blender
+      - name: Install Blender and export dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
           blender --version
+          blender -b --python-exit-code 1 --python-expr 'import numpy; print(numpy.__version__)'
       - name: Generate model and render studio views
         run: blender -b -t 4 --python-exit-code 1 --python tools/experiment_character_blender.py
       - name: Upload model and renders
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: evergrove-character-blender-preview
           path: character-preview/
-          if-no-files-found: error
+          if-no-files-found: warn
